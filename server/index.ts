@@ -47,7 +47,7 @@ const browserPromise = puppeteer.launch({
 // Los genéricos de `Request` indican a TypeScript que el cuerpo tiene la forma
 // de `InformeRequestBody`; así `req.body.html` queda tipado como opcional.
 // TODO - Añadir ruta de la api
-app.post('', async (req: Request<unknown, unknown, InformeRequestBody>, res: Response) => {
+app.post('/api/informe', async (req: Request<unknown, unknown, InformeRequestBody>, res: Response) => {
   
   //Es equivalante a -> const html = req.body.html
   const { html } = req.body;
@@ -92,7 +92,7 @@ app.post('', async (req: Request<unknown, unknown, InformeRequestBody>, res: Res
       format: 'A4',
       printBackground: true,
       //TODO - Añadir displayHeaderFooter: true
-      
+      displayHeaderFooter: true,
       //TODO - Podéis modificar y probar con diferentes márgenes 
       margin: { top: '28mm', bottom: '22mm', left: '12mm', right: '12mm' },
       // Los márgenes superior e inferior reservan espacio para estas plantillas
@@ -101,10 +101,13 @@ app.post('', async (req: Request<unknown, unknown, InformeRequestBody>, res: Res
       // `displayHeaderFooter` debe ser `true` para que se muestren.
       // TODO - Crear DIV's con style's para añadir un título y un footer
       headerTemplate: `
-        
+        <div style="font-size:9px; text-align:center; width: 100%">Informe de resultados</div>
       `,
       footerTemplate: `
-        
+        <div style="font-size:9px; text-align:center; width: 100%">
+          Página <span class="pageNumber"></span> de
+          <span class="totalPages"></span>
+        </div>
       `,
     });
 

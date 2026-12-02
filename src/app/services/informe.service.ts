@@ -50,7 +50,7 @@ export class InformeService {
     // El servidor recibe el HTML dentro de JSON, ejecuta Puppeteer y devuelve
     // una respuesta cuyo cuerpo son los bytes del PDF.
     const blob = await firstValueFrom(
-      this.http.post(``, { html }, { responseType: 'blob' })
+      this.http.post(`${environment.informesApiUrl}/api/informe`, { html }, { responseType: 'blob' })
     );
 
     // TODO DONE- Descargar el Blob recibido con un nombre de archivo identificable.

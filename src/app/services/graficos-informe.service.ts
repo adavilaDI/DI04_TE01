@@ -47,13 +47,13 @@ export class GraficosInformeService {
     // del HTML que imprimirá Puppeteer.
     const configuraciones: Record<string, ChartConfiguration> = {
       //Bar chart
-      
+      territorios: this.configuracionTerritorios(restaurantes),
       //Line chart
-      
+      distinciones: this.configuracionDistinciones(restaurantes),
       //Bar chart
-      
+      tipos: this.configuracionTipos(restaurantes),
       //Doughnut chart
-      
+      localidades: this.configuracionLocalidades(restaurantes)
     };
     const imagenes: Record<string, string> = {};
 
@@ -77,7 +77,8 @@ export class GraficosInformeService {
         // toBase64Image() transforma el canvas en una URL de datos PNG. Esa
         // cadena puede viajar dentro del JSON y utilizarse directamente como
         // atributo src de una etiqueta <img> en el HTML del informe.
-        
+        imagenes[clave] = chart.toBase64Image();
+                
       } finally {
         // TODO DONE - Destruir siempre la instancia Chart para liberar recursos.
         // Es obligatorio liberar la instancia para eliminar listeners y memoria
@@ -103,11 +104,11 @@ export class GraficosInformeService {
       type: 'bar',
       data: {
         // TODO - Para labels, recogeremos solo el primer valor string y haremos uso de un map para crear un objeto como ['Araba', 'Bizkaia', 'Gipuzkoa']
-        labels: [],
+        labels: valores.map(([k])=> k),
         datasets: [{
           label: 'Restaurantes',
           // TODO - Para data, recogeremos solo el segundo valor number y haremos uso de un map para crear un objeto como [5, 10, 20]
-          data: [],
+          data: valores.map(([,v])=> v),
           backgroundColor: valores.map((_, index) => `${this.colors[index % this.colors.length]}bb`),
           borderColor: valores.map((_, index) => this.colors[index % this.colors.length]),
           borderWidth: 2,
@@ -117,7 +118,7 @@ export class GraficosInformeService {
       },
 
       // TODO - Para options haremos uso del método opcionesConEjes, para mostrar las barras en eje x o y
-      options: {},
+      options: this.opcionesConEjes('Restaurantes agrupados por territorio', 'y', 'x'),
     };
   }
 
@@ -138,9 +139,10 @@ export class GraficosInformeService {
       const valores = porTerritorio.get(territorio) ?? { michelin: 0, repsol: 0 };
       // Los datos pueden llegar como texto desde el JSON. Number() los convierte para poder sumarlos y || 0 evita introducir NaN.
       // TODO - Actualizar las estrellas michelin y respol con los valores del restaurante actual
-      
+      valores.michelin += Number(restaurante.michelinStar) || 0;
+      valores.repsol += Number(restaurante.repsolSun) || 0;
       // TODO - Realizar el set en porTerritorio. Mediante set, si existe un elemento con la misma key, se actualiza su valor.
-
+      porTerritorio.set(territorio, valores);
     });
 
     // Se omiten territorios sin estrellas ni soles para evitar series vacías y
@@ -154,12 +156,30 @@ export class GraficosInformeService {
       type: 'line',
       data: {
         // TODO - Para labels, recogeremos solo el primer valor string y haremos uso de un map para crear un objeto como ['Araba', 'Bizkaia', 'Gipuzkoa']
-        labels: [],
+        labels: valores.map(([k])=> k),
         // TODO - Necesitamos dos datasets, uno para michelin y otro para repsol
         // Añadir a cada uno un borderColor, backgroundColor, fill, tension y pointRadius
         datasets: [
-          //{ },
-          //{ },
+          {
+            label: '⭐ Estrellas Michelin',
+            data: valores.map(([,v])=> v.michelin),
+            borderColor: '#eb445a',
+            backgroundColor: '#eb445a22',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+          },
+          {
+            label: '☀️ Soles Repsol',
+            data: valores.map(([,v])=> v.repsol),
+            borderColor: '#ffc409',
+            backgroundColor: '#ffc40922',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+          }
         ],
       },
       options: {
@@ -169,7 +189,14 @@ export class GraficosInformeService {
          * ---> añadir una leyenda en la parte de arriba
          * ---> añadir un title con text 'Distinciones gastronómicas por territorio', con font darle un size y weight bold y con color un color
          */
-        plugins: { },
+        plugins: {
+          title: {
+            display: true,
+            text: 'Distinciones gastronómicas por territorio',
+            font: {size: 15, weight: 'bold'},
+            color: '#333'
+          }
+         },
         scales: { y: { beginAtZero: true, ticks: { stepSize: 1, color: '#555' } }, x: { ticks: { color: '#555' }, grid: { display: false } } },
       },
     };
@@ -186,11 +213,11 @@ export class GraficosInformeService {
       type: 'bar',
       data: {
         // TODO - Para labels, recogeremos solo el primer valor string y haremos uso de un map para crear un objeto como ['Araba', 'Bizkaia', 'Gipuzkoa']
-        labels: [],
+        labels: valores.map(([k])=>k),
         datasets: [{ 
           label: 'Restaurantes', 
           // TODO - Para data, recogeremos solo el segundo valor number y haremos uso de un map para crear un objeto como [5, 10, 20]
-          data: [], 
+          data: valores.map(([,v])=>v), 
           backgroundColor: valores.map((_, index) => `${this.colors[index % this.colors.length]}bb`), 
           borderColor: valores.map((_, index) => this.colors[index % this.colors.length]), 
           borderWidth: 2, 
@@ -209,15 +236,16 @@ export class GraficosInformeService {
       type: 'doughnut',
       data: {
         // TODO - Para labels, recogeremos solo el primer valor string y haremos uso de un map para crear un objeto como ['Araba', 'Bizkaia', 'Gipuzkoa']
-        labels: [],
+        labels: valores.map(([k])=>k),
         datasets: [{ 
           // TODO - Para data, recogeremos solo el segundo valor number y haremos uso de un map para crear un objeto como [5, 10, 20]
-          data: [], 
+          label: 'Localidades con más restaurantes',
+          data: valores.map(([,v])=>v), 
           backgroundColor: valores.map((_, index) => `${this.colors[index % this.colors.length]}bb`), 
           borderColor: valores.map((_, index) => this.colors[index % this.colors.length]), 
           borderWidth: 2, 
           hoverOffset: 10 }],
-      },
+        },
       options: { 
         responsive: false, 
         animation: false,
@@ -226,7 +254,15 @@ export class GraficosInformeService {
          * ---> añadir un title con text 'Distinciones gastronómicas por territorio', con font darle un size y weight bold y con color un color
          */ 
         plugins: { 
-          
+          title: { text: 'Localidades con más restaurantes', font: {size: 15, weight: 'bold'}, color: '#333'},
+          legend: {
+            position: 'right',
+            labels: {
+              padding: 10,
+              usePointStyle: true,
+              font: {size: 10},
+              color: '#333'
+            }}
         } 
       },
     };
