@@ -65,7 +65,8 @@ export class InformeHtmlService {
       .map(([clave, src]) => `
         <figure class="grafico">
           <img src="${src}" alt="${titulosGraficos[clave] ?? 'Gráfica del informe'}" />
-          <figcaption class="titulo">${titulosGraficos[clave] ?? 'Gráfica del informe'}</figcaption>
+          <figcaption>${titulosGraficos[clave] ?? 'Gráfica del informe'}</figcaption>
+          <br>
         </figure>
       `)
       .join('');
@@ -102,8 +103,8 @@ export class InformeHtmlService {
           thead { display: table-header-group; background-color: #3880ff;}
           tr { break-inside: avoid; }
           .resumen-grafico { break-before: page; }
-          .grafico {width: 100%; margin: 0 0 20px 0}
-          .titulo {text-align:center; font-family:sans-serif; width: 100%}
+          .grafico {width: 100%; margin: 0 0 20px 0; height: auto; font-family:sans-serif; text-align:right;}
+          .titulo {text-align:center; font-family:sans-serif;}
         </style>
       </head>
       <body>
@@ -113,8 +114,8 @@ export class InformeHtmlService {
         -- filas
         -- graficos
         -->
-        <h1 class="titulo">Guía Euskadi · Generado el ${new Date().toLocaleDateString('es-ES')} · ${restaurantes.length} restaurantes</h1>
-        <p></p>
+        <h2 class="titulo">Guía Euskadi · Generado el ${new Date().toLocaleDateString('es-ES')} · ${restaurantes.length} restaurantes</h2>
+        <br>
         <h3 style="font-family:sans-serif">${resumenFiltros}</h3>
         <table>
           <thead>

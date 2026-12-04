@@ -374,7 +374,7 @@ export class HomePage {
       // Se envían los valores de los filtros, no solo la lista resultante, para
       // que el documento indique claramente los criterios usados.
       // Haremos uso del método generarInformePDF
-      this.informeService.generarInformePDF(this.restaurantesFiltrados(), imagenes,{
+      await this.informeService.generarInformePDF(this.restaurantesFiltrados(), imagenes,{
         busqueda: this.textoBusqueda().trim(),
         territorios: this.territoriosSeleccionados(),
         localidades: this.localidadesSeleccionadas()
