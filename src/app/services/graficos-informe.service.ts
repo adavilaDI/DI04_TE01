@@ -239,7 +239,6 @@ export class GraficosInformeService {
         labels: valores.map(([k])=>k),
         datasets: [{ 
           // TODO - Para data, recogeremos solo el segundo valor number y haremos uso de un map para crear un objeto como [5, 10, 20]
-          label: 'Localidades con más restaurantes',
           data: valores.map(([,v])=>v), 
           backgroundColor: valores.map((_, index) => `${this.colors[index % this.colors.length]}bb`), 
           borderColor: valores.map((_, index) => this.colors[index % this.colors.length]), 
@@ -254,7 +253,7 @@ export class GraficosInformeService {
          * ---> añadir un title con text 'Distinciones gastronómicas por territorio', con font darle un size y weight bold y con color un color
          */ 
         plugins: { 
-          title: { text: 'Localidades con más restaurantes', font: {size: 15, weight: 'bold'}, color: '#333'},
+          title: { display: true, text: 'Top ten localidades', font: {size: 15, weight: 'bold'}, color: '#333'},
           legend: {
             position: 'right',
             labels: {

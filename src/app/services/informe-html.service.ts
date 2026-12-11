@@ -99,12 +99,15 @@ export class InformeHtmlService {
         <style>
           @page { size: A4; }
           table { border-collapse: collapse; width: 100%; font-family:sans-serif;}
-          th, td { border: 1px solid #ccc; padding: 8px; text-align:left; }
+          th, td { border: 1px solid #ccc; padding: 8px; text-align:left; font-size: 10px; }
           thead { display: table-header-group; background-color: #3880ff;}
           tr { break-inside: avoid; }
           .resumen-grafico { break-before: page; }
-          .grafico {width: 100%; margin: 0 0 20px 0; height: auto; font-family:sans-serif; text-align:right;}
-          .titulo {text-align:center; font-family:sans-serif;}
+          .grid-graficos {display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px}
+          .grafico {width: 48%; margin: 0 0 15px 0; height: auto; font-family:sans-serif; text-align:center; break-inside: avoid;
+            img {width: 100%; height: auto; display: block;}
+            figcaption {margin-top: 6px; font-size: 12px; color: #555;}}
+          .titulo {text-align:center; font-family:sans-serif; font-size: 20px}
         </style>
       </head>
       <body>
@@ -116,7 +119,7 @@ export class InformeHtmlService {
         -->
         <h2 class="titulo">Guía Euskadi · Generado el ${new Date().toLocaleDateString('es-ES')} · ${restaurantes.length} restaurantes</h2>
         <br>
-        <h3 style="font-family:sans-serif">${resumenFiltros}</h3>
+        <h3 style="font-family:sans-serif; font-size: 12px">${resumenFiltros}</h3>
         <table>
           <thead>
             <tr>
@@ -129,7 +132,8 @@ export class InformeHtmlService {
           <tbody>${filas}</tbody>
         </table>
         <section class="resumen-grafico">
-          <div>${graficos}</div>
+          <h3 class="titulo">Resumen gráfico</h3>
+          <div class="grid-graficos">${graficos}</div>
         </section>
       </body>
       </html>
